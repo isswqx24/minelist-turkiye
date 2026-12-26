@@ -1,185 +1,146 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MineList Türkiye</title>
-
+<title>MineList Türkiye | Minecraft Sunucuları</title>
 <style>
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #080d0a;
-    color: white;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1110;color:#fff;
+ font-family:Arial,sans-serif
 }
-header {
-    text-align: center;
-    padding: 35px;
-    background: #101a13;
-    border-bottom: 2px solid #39ff75;
+header{
+ background:#101c18;padding:35px 15px;text-align:center;
+ border-bottom:1px solid #244c38
 }
-header h1 {
-    color: #39ff75;
-    font-size: 38px;
+h1{color:#55e68b;margin:0;font-size:34px}
+header p{color:#aabbb0}
+main{max-width:1000px;margin:30px auto;padding:15px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+input,select{
+ flex:1;min-width:180px;padding:14px;
+ background:#17241e;color:white;border:1px solid #315b43;
+ border-radius:8px;font-size:15px
 }
-.container {
-    max-width: 1100px;
-    margin: auto;
-    padding: 20px;
+.server{
+ background:#14221b;border:1px solid #294c38;
+ padding:18px;border-radius:12px;margin-bottom:12px;
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;flex-wrap:wrap
 }
-input {
-    width: 100%;
-    padding: 15px;
-    background: #17221a;
-    color: white;
-    border: 1px solid #39ff75;
-    border-radius: 8px;
-    margin-bottom: 20px;
+.server h3{margin:0 0 8px;color:#65e997}
+.ip{color:#bdcfc3;font-size:14px}
+.mode{color:#7ee5a3;font-size:12px;margin-top:7px}
+button{
+ background:#35bd70;color:#06150b;border:0;
+ padding:11px 15px;border-radius:7px;
+ font-weight:bold;cursor:pointer
 }
-.servers {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 20px;
-}
-.server {
-    background: #121b15;
-    padding: 20px;
-    border: 1px solid #293c2d;
-    border-radius: 12px;
-}
-.server h2 {
-    color: #39ff75;
-}
-button {
-    background: #39ff75;
-    border: 0;
-    padding: 12px;
-    border-radius: 7px;
-    cursor: pointer;
-    width: 100%;
-    font-weight: bold;
-}
-button:hover {
-    background: #20d95b;
-}
-.ip {
-    background: #080d0a;
-    padding: 10px;
-    border-radius: 6px;
-    overflow-wrap: anywhere;
-}
-footer {
-    text-align: center;
-    color: gray;
-    padding: 25px;
-}
+button:hover{background:#65e997}
+.count{color:#9bb6a4;margin-bottom:15px}
+footer{text-align:center;color:#71877a;padding:30px}
 </style>
 </head>
-
 <body>
 
 <header>
-<h1>⛏ MineList Türkiye</h1>
-<p>Türk Minecraft sunucularını keşfet!</p>
+<h1>MineList Türkiye</h1>
+<p>Türkiye'nin Minecraft sunucularını keşfet!</p>
 </header>
 
-<div class="container">
-<h2>🔎 Sunucu Ara</h2>
-
-<input id="search" placeholder="Sunucu adı veya IP ara...">
-
-<div id="servers" class="servers">
-<p>Sunucular yükleniyor...</p>
+<main>
+<div class="controls">
+<input id="search" placeholder="Sunucu veya IP ara...">
+<select id="filter">
+<option value="all">Tüm oyun modları</option>
+<option value="Survival">Survival</option>
+<option value="SkyBlock">SkyBlock</option>
+<option value="BedWars">BedWars</option>
+<option value="PvP">PvP</option>
+<option value="Lifesteal">Lifesteal</option>
+<option value="Towny">Towny</option>
+</select>
 </div>
-</div>
+
+<div class="count" id="count"></div>
+<div id="servers"></div>
+</main>
 
 <footer>MineList Türkiye © 2026</footer>
 
 <script>
+// Kaynak listeden doğrulanmış sunucu bilgileri geldikçe buraya ekle.
+const serverList = [
+ {name:"Craftavia",ip:"play.craftavia.net",mode:"Survival"},
+ {name:"LivaMC",ip:"play.livamc.com",mode:"Survival"},
+ {name:"Knight Network",ip:"play.knightnw.com",mode:"PvP"},
+ {name:"Minestones",ip:"play.minestones.net",mode:"Survival"},
+ {name:"Eldoria",ip:"play.eldoria.com.tr",mode:"Survival"},
+ {name:"Hapicraft",ip:"hapicraft.net",mode:"Survival"},
+ {name:"CraftPixel",ip:"play.craftpixel.xyz",mode:"BedWars"},
+ {name:"BekaNW",ip:"play.bekanw.net",mode:"Survival"},
+ {name:"CraftHollow",ip:"mc.crafthollow.net",mode:"Survival"},
+ {name:"ZentraMC",ip:"oyna.zentramc.com:25601",mode:"Survival"},
+ {name:"Ronincube",ip:"ronincube.net",mode:"Survival"},
+ {name:"Carina Network",ip:"play.carinanw.com",mode:"Survival"},
+ {name:"Solacosa",ip:"mc.solacosa.com",mode:"Survival"},
+ {name:"Vista Craft",ip:"play.vistacraft.tr",mode:"Survival"},
+ {name:"SkullsCraft",ip:"play.skullscraft.com",mode:"PvP"},
+ {name:"MineLimon",ip:"oyna.minelimon.com",mode:"Survival"},
+ {name:"Vistrava Craft",ip:"mc.vistrava.com",mode:"Survival"},
+ {name:"GekkoMC",ip:"oyna.gekkomc.com",mode:"Survival"},
+ {name:"Zentia",ip:"mc.zentiamc.com",mode:"Survival"},
+ {name:"ZerathMC",ip:"play.zerathmc.com.tr",mode:"Survival"},
+ {name:"KuzenimCraft",ip:"play.kuzenimcraft.com",mode:"Survival"},
+ {name:"Sonada",ip:"mc.sonada.online",mode:"Survival"},
+ {name:"TürkSkyblock",ip:"play.turkskyblock.com",mode:"SkyBlock"},
+ {name:"GorillaMC",ip:"gorillamc.tr",mode:"Survival"},
+ {name:"GoPlay",ip:"tr.go-play.gg",mode:"Survival"},
+ {name:"V4GO",ip:"play.v4go.com",mode:"Survival"},
+ {name:"Blokya",ip:"oyna.blokya.com",mode:"Survival"},
+ {name:"UltimisMC",ip:"mp.ultimis.net",mode:"Survival"},
+ {name:"AtlasOyuncu",ip:"mc.atlasoyuncu.com",mode:"Survival"},
+ {name:"iBandeeMC",ip:"oyna.ibandeemc.com",mode:"Survival"},
+ {name:"Mithrion",ip:"play.mithrionmc.com.tr",mode:"Survival"},
+ {name:"LFLN",ip:"oyna.lfln.net",mode:"Survival"},
+ {name:"Provanas",ip:"oyna.provanas.com",mode:"Survival"}
+];
 
-const API = "https://api.mc-monitor.app/servers?limit=100";
-
-let servers = [];
-
-async function loadServers() {
-    const area = document.getElementById("servers");
-
-    try {
-        const response = await fetch(API);
-
-        if (!response.ok) {
-            throw new Error("API yanıt vermedi");
-        }
-
-        const data = await response.json();
-
-        servers = Array.isArray(data)
-            ? data
-            : data.servers || data.data || [];
-
-        showServers();
-
-    } catch (error) {
-        area.innerHTML = `
-            <p>Sunucular yüklenemedi.</p>
-            <p>API erişimi başarısız oldu.</p>
-            <button onclick="loadServers()">Tekrar Dene</button>
-        `;
-    }
+function render(){
+ const query=document.getElementById("search").value.toLowerCase();
+ const mode=document.getElementById("filter").value;
+ const filtered=serverList.filter(s=>
+  (s.name.toLowerCase().includes(query)||s.ip.toLowerCase().includes(query)) &&
+  (mode==="all"||s.mode===mode)
+ );
+ document.getElementById("count").textContent=
+  "Gösterilen sunucu: "+filtered.length+" / "+serverList.length;
+ document.getElementById("servers").innerHTML=filtered.map((s,i)=>`
+  <div class="server">
+   <div>
+    <h3>${escapeHTML(s.name)}</h3>
+    <div class="ip">${escapeHTML(s.ip)}</div>
+    <div class="mode">${escapeHTML(s.mode)}</div>
+   </div>
+   <button onclick="copyIP(${serverList.indexOf(s)})">IP Kopyala</button>
+  </div>
+ `).join("") || "<p>Sunucu bulunamadı.</p>";
 }
-
-function showServers() {
-    const search = document
-        .getElementById("search")
-        .value.toLowerCase();
-
-    const area = document.getElementById("servers");
-
-    area.innerHTML = "";
-
-    const filtered = servers.filter(server => {
-        const name = String(server.name || server.hostname || "");
-        const ip = String(server.ip || server.address || "");
-
-        return name.toLowerCase().includes(search) ||
-               ip.toLowerCase().includes(search);
-    });
-
-    if (filtered.length === 0) {
-        area.innerHTML = "<p>Sunucu bulunamadı.</p>";
-        return;
-    }
-
-    filtered.forEach(server => {
-        const name = server.name || server.hostname || "Minecraft Sunucusu";
-        const ip = server.ip || server.address || "IP bilinmiyor";
-        const players = server.players?.online ?? server.onlinePlayers ?? 0;
-
-        area.innerHTML += `
-        <div class="server">
-            <h2>⛏ ${name}</h2>
-            <p>👥 Oyuncular: ${players}</p>
-            <p class="ip">${ip}</p>
-            <button onclick="copyIP('${ip}')">
-                📋 IP Kopyala
-            </button>
-        </div>
-        `;
-    });
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
-
-function copyIP(ip) {
-    navigator.clipboard.writeText(ip)
-        .then(() => alert("IP kopyalandı!"))
-        .catch(() => alert("IP kopyalanamadı."));
+function copyIP(index){
+ navigator.clipboard.writeText(serverList[index].ip)
+ .then(()=>alert("Sunucu IP'si kopyalandı!"))
+ .catch(()=>alert("Kopyalama başarısız oldu."));
 }
-
-document.getElementById("search")
-    .addEventListener("input", showServers);
-
-loadServers();
-
+document.getElementById("search").addEventListener("input",render);
+document.getElementById("filter").addEventListener("change",render);
+render();
 </script>
-
 </body>
 </html>
