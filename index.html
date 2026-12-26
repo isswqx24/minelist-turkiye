@@ -6,99 +6,72 @@
 <title>MineList Türkiye</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
-
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background: #0b0f0d;
+    background: #080d0a;
     color: white;
 }
-
 header {
-    background: #111914;
-    padding: 25px;
     text-align: center;
-    border-bottom: 2px solid #38e879;
+    padding: 35px;
+    background: #101a13;
+    border-bottom: 2px solid #39ff75;
 }
-
 header h1 {
-    color: #38e879;
-    font-size: 36px;
+    color: #39ff75;
+    font-size: 38px;
 }
-
-header p {
-    color: #aaa;
-}
-
 .container {
     max-width: 1100px;
     margin: auto;
-    padding: 25px;
+    padding: 20px;
 }
-
-input, select {
-    padding: 14px;
-    border-radius: 8px;
-    border: 1px solid #333;
-    background: #171e19;
-    color: white;
+input {
     width: 100%;
-    margin-bottom: 15px;
+    padding: 15px;
+    background: #17221a;
+    color: white;
+    border: 1px solid #39ff75;
+    border-radius: 8px;
+    margin-bottom: 20px;
 }
-
 .servers {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 20px;
 }
-
 .server {
-    background: #151c17;
+    background: #121b15;
     padding: 20px;
-    border: 1px solid #26372b;
+    border: 1px solid #293c2d;
     border-radius: 12px;
-    transition: 0.2s;
 }
-
-.server:hover {
-    border-color: #38e879;
-    transform: translateY(-4px);
-}
-
 .server h2 {
-    color: #38e879;
+    color: #39ff75;
 }
-
-.ip {
-    background: #0b100d;
+button {
+    background: #39ff75;
+    border: 0;
     padding: 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    width: 100%;
+    font-weight: bold;
+}
+button:hover {
+    background: #20d95b;
+}
+.ip {
+    background: #080d0a;
+    padding: 10px;
     border-radius: 6px;
-    color: #ddd;
     overflow-wrap: anywhere;
 }
-
-button {
-    width: 100%;
-    padding: 12px;
-    margin-top: 10px;
-    background: #38e879;
-    border: none;
-    border-radius: 7px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #24c75e;
-}
-
 footer {
     text-align: center;
-    padding: 30px;
-    color: #777;
+    color: gray;
+    padding: 25px;
 }
 </style>
 </head>
@@ -106,124 +79,105 @@ footer {
 <body>
 
 <header>
-    <h1>⛏ MineList Türkiye</h1>
-    <p>Türkiye'nin Minecraft sunucularını keşfet!</p>
+<h1>⛏ MineList Türkiye</h1>
+<p>Türk Minecraft sunucularını keşfet!</p>
 </header>
 
 <div class="container">
+<h2>🔎 Sunucu Ara</h2>
 
-    <h2>🔎 Sunucu Ara</h2>
+<input id="search" placeholder="Sunucu adı veya IP ara...">
 
-    <input id="search" placeholder="Sunucu adı veya IP ara...">
-
-    <select id="category">
-        <option value="all">Tüm Oyun Modları</option>
-        <option value="Survival">Survival</option>
-        <option value="SkyBlock">SkyBlock</option>
-        <option value="BedWars">BedWars</option>
-        <option value="PvP">PvP</option>
-        <option value="Lifesteal">Lifesteal</option>
-    </select>
-
-    <div class="servers" id="servers"></div>
-
+<div id="servers" class="servers">
+<p>Sunucular yükleniyor...</p>
+</div>
 </div>
 
-<footer>
-    MineList Türkiye © 2026
-    <p>Sunucu listesi topluluk projesidir.</p>
-</footer>
+<footer>MineList Türkiye © 2026</footer>
 
 <script>
 
-const serverList = [
-    {
-        name: "Lunaris",
-        ip: "IP doğrulanacak",
-        mode: "Survival"
-    },
-    {
-        name: "Donat",
-        ip: "IP doğrulanacak",
-        mode: "SkyBlock"
-    },
-    {
-        name: "Kolcih",
-        ip: "IP doğrulanacak",
-        mode: "PvP"
-    },
-    {
-        name: "CraftRise",
-        ip: "play.craftrise.tc",
-        mode: "BedWars"
-    },
-    {
-        name: "LivaMC",
-        ip: "play.livamc.com",
-        mode: "Survival"
-    },
-    {
-        name: "CraftLuna",
-        ip: "IP doğrulanacak",
-        mode: "Lifesteal"
+const API = "https://api.mc-monitor.app/servers?limit=100";
+
+let servers = [];
+
+async function loadServers() {
+    const area = document.getElementById("servers");
+
+    try {
+        const response = await fetch(API);
+
+        if (!response.ok) {
+            throw new Error("API yanıt vermedi");
+        }
+
+        const data = await response.json();
+
+        servers = Array.isArray(data)
+            ? data
+            : data.servers || data.data || [];
+
+        showServers();
+
+    } catch (error) {
+        area.innerHTML = `
+            <p>Sunucular yüklenemedi.</p>
+            <p>API erişimi başarısız oldu.</p>
+            <button onclick="loadServers()">Tekrar Dene</button>
+        `;
     }
-];
+}
 
 function showServers() {
-
     const search = document
         .getElementById("search")
         .value.toLowerCase();
-
-    const category = document
-        .getElementById("category")
-        .value;
 
     const area = document.getElementById("servers");
 
     area.innerHTML = "";
 
-    const filtered = serverList.filter(server =>
-        server.name.toLowerCase().includes(search) &&
-        (category === "all" || server.mode === category)
-    );
+    const filtered = servers.filter(server => {
+        const name = String(server.name || server.hostname || "");
+        const ip = String(server.ip || server.address || "");
+
+        return name.toLowerCase().includes(search) ||
+               ip.toLowerCase().includes(search);
+    });
+
+    if (filtered.length === 0) {
+        area.innerHTML = "<p>Sunucu bulunamadı.</p>";
+        return;
+    }
 
     filtered.forEach(server => {
+        const name = server.name || server.hostname || "Minecraft Sunucusu";
+        const ip = server.ip || server.address || "IP bilinmiyor";
+        const players = server.players?.online ?? server.onlinePlayers ?? 0;
 
         area.innerHTML += `
         <div class="server">
-            <h2>⛏ ${server.name}</h2>
-            <p>🎮 Oyun Modu: ${server.mode}</p>
-            <p class="ip">${server.ip}</p>
-            <button onclick="copyIP('${server.ip}')">
+            <h2>⛏ ${name}</h2>
+            <p>👥 Oyuncular: ${players}</p>
+            <p class="ip">${ip}</p>
+            <button onclick="copyIP('${ip}')">
                 📋 IP Kopyala
             </button>
         </div>
         `;
-
     });
-
 }
 
 function copyIP(ip) {
-
-    if (ip === "IP doğrulanacak") {
-        alert("Bu sunucunun IP adresi henüz eklenmedi.");
-        return;
-    }
-
     navigator.clipboard.writeText(ip)
-        .then(() => alert("IP kopyalandı: " + ip))
+        .then(() => alert("IP kopyalandı!"))
         .catch(() => alert("IP kopyalanamadı."));
 }
 
 document.getElementById("search")
     .addEventListener("input", showServers);
 
-document.getElementById("category")
-    .addEventListener("change", showServers);
-
-showServers();
+loadServers();
 
 </script>
 
