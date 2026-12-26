@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MineList Türkiye</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0b0f0d;
+    color: white;
+}
+
+header {
+    background: #111914;
+    padding: 25px;
+    text-align: center;
+    border-bottom: 2px solid #38e879;
+}
+
+header h1 {
+    color: #38e879;
+    font-size: 36px;
+}
+
+header p {
+    color: #aaa;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 25px;
+}
+
+input, select {
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    background: #171e19;
+    color: white;
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+.servers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.server {
+    background: #151c17;
+    padding: 20px;
+    border: 1px solid #26372b;
+    border-radius: 12px;
+    transition: 0.2s;
+}
+
+.server:hover {
+    border-color: #38e879;
+    transform: translateY(-4px);
+}
+
+.server h2 {
+    color: #38e879;
+}
+
+.ip {
+    background: #0b100d;
+    padding: 12px;
+    border-radius: 6px;
+    color: #ddd;
+    overflow-wrap: anywhere;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    background: #38e879;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #24c75e;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>⛏ MineList Türkiye</h1>
+    <p>Türkiye'nin Minecraft sunucularını keşfet!</p>
+</header>
+
+<div class="container">
+
+    <h2>🔎 Sunucu Ara</h2>
+
+    <input id="search" placeholder="Sunucu adı veya IP ara...">
+
+    <select id="category">
+        <option value="all">Tüm Oyun Modları</option>
+        <option value="Survival">Survival</option>
+        <option value="SkyBlock">SkyBlock</option>
+        <option value="BedWars">BedWars</option>
+        <option value="PvP">PvP</option>
+        <option value="Lifesteal">Lifesteal</option>
+    </select>
+
+    <div class="servers" id="servers"></div>
+
+</div>
+
+<footer>
+    MineList Türkiye © 2026
+    <p>Sunucu listesi topluluk projesidir.</p>
+</footer>
+
+<script>
+
+const serverList = [
+    {
+        name: "Lunaris",
+        ip: "IP doğrulanacak",
+        mode: "Survival"
+    },
+    {
+        name: "Donat",
+        ip: "IP doğrulanacak",
+        mode: "SkyBlock"
+    },
+    {
+        name: "Kolcih",
+        ip: "IP doğrulanacak",
+        mode: "PvP"
+    },
+    {
+        name: "CraftRise",
+        ip: "play.craftrise.tc",
+        mode: "BedWars"
+    },
+    {
+        name: "LivaMC",
+        ip: "play.livamc.com",
+        mode: "Survival"
+    },
+    {
+        name: "CraftLuna",
+        ip: "IP doğrulanacak",
+        mode: "Lifesteal"
+    }
+];
+
+function showServers() {
+
+    const search = document
+        .getElementById("search")
+        .value.toLowerCase();
+
+    const category = document
+        .getElementById("category")
+        .value;
+
+    const area = document.getElementById("servers");
+
+    area.innerHTML = "";
+
+    const filtered = serverList.filter(server =>
+        server.name.toLowerCase().includes(search) &&
+        (category === "all" || server.mode === category)
+    );
+
+    filtered.forEach(server => {
+
+        area.innerHTML += `
+        <div class="server">
+            <h2>⛏ ${server.name}</h2>
+            <p>🎮 Oyun Modu: ${server.mode}</p>
+            <p class="ip">${server.ip}</p>
+            <button onclick="copyIP('${server.ip}')">
+                📋 IP Kopyala
+            </button>
+        </div>
+        `;
+
+    });
+
+}
+
+function copyIP(ip) {
+
+    if (ip === "IP doğrulanacak") {
+        alert("Bu sunucunun IP adresi henüz eklenmedi.");
+        return;
+    }
+
+    navigator.clipboard.writeText(ip)
+        .then(() => alert("IP kopyalandı: " + ip))
+        .catch(() => alert("IP kopyalanamadı."));
+}
+
+document.getElementById("search")
+    .addEventListener("input", showServers);
+
+document.getElementById("category")
+    .addEventListener("change", showServers);
+
+showServers();
+
+</script>
+
+</body>
+</html>
